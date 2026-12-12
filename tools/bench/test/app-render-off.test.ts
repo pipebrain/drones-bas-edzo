@@ -32,6 +32,7 @@ const PUBLIC = [
     join(REPO, 'apps', 'fly', 'index.html'),
     ...files(join(REPO, 'packages', 'i18n', 'locales'), /\.json$/),
     join(REPO, 'README.md'),
+    join(REPO, 'ORIGINAL_README.md'),
     join(REPO, 'llms.txt')
 ].filter((p) => existsSync(p)).map((p) => ({ p: rel(p), text: readFileSync(p, 'utf8') }));
 

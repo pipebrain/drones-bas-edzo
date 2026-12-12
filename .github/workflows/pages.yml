@@ -1,0 +1,83 @@
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.5.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build simulator for GitHub Pages
+        env:
+          GSFPV_BASE: /drones-bas-edzo/fly/
+        run: pnpm --filter @gsfpv/fly build
+
+      - name: Stage static site
+        run: |
+          rm -rf _site
+          mkdir -p _site/fly
+          touch _site/.nojekyll
+          cp -R apps/fly/dist/. _site/fly/
+          rm -rf _site/fly/admin
+          find _site/fly -name '*.map' -delete
+          for l in en es pl ru; do
+            mkdir -p "_site/$l/fly"
+            sed "s/<html lang=\"en\">/<html lang=\"$l\">/" _site/fly/index.html > "_site/$l/fly/index.html"
+          done
+          cat > _site/index.html << 'EOF'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>Redirecting to Simulator…</title>
+            <script>location.replace("./fly/" + location.search + location.hash);</script>
+            <noscript><meta http-equiv="refresh" content="0; url=./fly/"></noscript>
+          </head>
+          <body><p><a href="./fly/">Open Simulator</a></p></body>
+          </html>
+          EOF
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

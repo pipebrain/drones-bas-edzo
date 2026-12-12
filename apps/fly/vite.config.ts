@@ -8,7 +8,7 @@ import { headTrackAssets } from './vite-headtrack';
 const lab = process.env.GSFPV_LAB === '1';
 
 export default defineConfig({
-    base: '/fly/',
+    base: process.env.GSFPV_BASE ?? '/fly/',
     // lane head4: the face tracker's wasm and model under /fly/headtrack/ (loaded only when head tracking is turned on)
     plugins: [headTrackAssets()],
     build: {

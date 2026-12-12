@@ -12,8 +12,8 @@ import { SCHEMA } from '../../../packages/prefs/src';
 
 /** A quoted range: where it is read from, how, and the setting it must equal. */
 const QUOTES: { what: string; text: () => string; re: RegExp; setting: string }[] = [
-    { what: 'README feature table', text: () => readFileSync(join(REPO, 'README.md'), 'utf8'), re: /Motor spin-up time ([\d.]+)–([\d.]+) ms/, setting: 'physics.tauMs' },
-    { what: 'README feature table', text: () => readFileSync(join(REPO, 'README.md'), 'utf8'), re: /air drag ([\d.]+)–([\d.]+)×/, setting: 'physics.dragScale' },
+    { what: 'README feature table', text: () => readFileSync(join(REPO, 'ORIGINAL_README.md'), 'utf8'), re: /Motor spin-up time ([\d.]+)–([\d.]+) ms/, setting: 'physics.tauMs' },
+    { what: 'README feature table', text: () => readFileSync(join(REPO, 'ORIGINAL_README.md'), 'utf8'), re: /air drag ([\d.]+)–([\d.]+)×/, setting: 'physics.dragScale' },
     { what: 'roadmap seed (en)', text: () => seedEn(), re: /Motor spin-up time ([\d.]+)–([\d.]+) ms/, setting: 'physics.tauMs' },
     { what: 'roadmap seed (en)', text: () => seedEn(), re: /air drag ([\d.]+)–([\d.]+)×/, setting: 'physics.dragScale' }
 ];
